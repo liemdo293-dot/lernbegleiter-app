@@ -13,7 +13,7 @@
 // ==========================================================
 
 const LERNSET_SCHLUESSEL = "lb-quiz-sets";
-const LERNSET_AUFGABE = "Wiener Kongress Quiz"; // Text der Aufgabe, die einmalig angelegt wird
+const LERNSET_AUFGABE = "Wiener Kongress Quiz"; // Text der Aufgabe, falls ein Set keinen eigenen Text („aufgabe“) hat
 
 // Was im Lernset-Vollbild gerade los ist (wird nicht gespeichert)
 let lernset = null;
@@ -102,7 +102,7 @@ function lernsetAufgabenAnlegen() {
     const aufgabe = {
       id: neueId(),
       fachId,
-      text: LERNSET_AUFGABE,
+      text: set.aufgabe || LERNSET_AUFGABE,
       faellig: set.faellig,
       dauer: 30,
       erledigt: false,
