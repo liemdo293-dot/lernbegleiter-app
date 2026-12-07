@@ -6,7 +6,7 @@
 // Wichtig: Bei jeder neuen Version die Nummer in CACHE_NAME erhöhen.
 // ==========================================================
 
-const CACHE_NAME = "lernbegleiter-v6";
+const CACHE_NAME = "lernbegleiter-v7";
 
 const APP_DATEIEN = [
   "./",
