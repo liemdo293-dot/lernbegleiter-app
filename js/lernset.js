@@ -292,7 +292,9 @@ function lernsetZuruecksetzen() {
 
 function lernsetRendern(animiert) {
   const element = $("#quiz");
-  const html = { uebersicht: lernsetUebersichtHtml, frage: lernsetFrageHtml, ende: lernsetEndeHtml }[lernset.ansicht]();
+  const html = lernset.ansicht === "lesen"
+    ? lernstoffHtml(lernset.stoff, Boolean(lernset.name))
+    : { uebersicht: lernsetUebersichtHtml, frage: lernsetFrageHtml, ende: lernsetEndeHtml }[lernset.ansicht]();
   element.innerHTML = html;
   if (!animiert) element.querySelector(".quiz-inhalt").classList.remove("wechsel");
   if (animiert) element.scrollTop = 0;
@@ -354,6 +356,7 @@ function lernsetUebersichtHtml() {
       <div class="quiz-knoepfe">
         <button class="knopf breit drueckbar" data-aktion="lernset-start" ${!inSchlange && !offenAuswahl ? "disabled" : ""}>${startText}</button>
         ${fehlerAuswahl ? `<button class="knopf breit zweit drueckbar" data-aktion="lernset-fehler">Nur meine Fehler üben (${fehlerAuswahl})</button>` : ""}
+        ${set.lesestoff && typeof LERNSTOFF !== "undefined" && LERNSTOFF[set.lesestoff] ? `<button class="knopf breit zweit drueckbar" data-aktion="lernstoff-zeigen">📖 Lernübersicht lesen</button>` : ""}
       </div>
 
       <p class="hinweis lernset-regel">Richtig beim ersten Mal = <b>sitzt</b>. Falsch beantwortete Fragen kommen nach ${nachFalsch} anderen Fragen wieder, so lange, bis du sie <b>${noetigNachFehler}× hintereinander richtig</b> hast. Dein Stand bleibt auf diesem Gerät gespeichert.</p>
@@ -488,9 +491,11 @@ function lernsetBereichHtml(fachId) {
   const fach = FAECHER[fachId];
   if (!fach) return "";
   const namen = Object.keys(QUIZ_SETS).filter((name) => fach.name.toLowerCase().startsWith(QUIZ_SETS[name].fach.toLowerCase()));
-  if (!namen.length) return "";
+  const stoffZeilen = typeof lernstoffZeilenHtml === "function" ? lernstoffZeilenHtml(fach.name) : "";
+  if (!namen.length && !stoffZeilen) return "";
   return `
     <div class="liste lernset-liste">
+      ${stoffZeilen}
       ${namen.map((name) => {
         const f = lernsetFortschritt(name);
         return `
@@ -507,6 +512,23 @@ function lernsetBereichHtml(fachId) {
 
 Object.assign(AKTIONEN, {
   "lernset-auf": (knopf) => lernsetOeffnen(knopf.dataset.set),
+  // Lernübersicht direkt von der Fachseite öffnen
+  "lernstoff-auf": (knopf) => {
+    if (typeof LERNSTOFF === "undefined" || !LERNSTOFF[knopf.dataset.stoff]) return;
+    lernset = { name: null, stoff: knopf.dataset.stoff, ansicht: "lesen" };
+    quizOffen = true;
+    const element = $("#quiz");
+    element.setAttribute("aria-hidden", "false");
+    element.setAttribute("aria-label", LERNSTOFF[knopf.dataset.stoff].titel);
+    lernsetRendern(true);
+    requestAnimationFrame(() => element.classList.add("offen"));
+  },
+  // Lernübersicht aus einem Quiz heraus öffnen ("‹ Quiz" führt zurück)
+  "lernstoff-zeigen": () => {
+    lernset.stoff = QUIZ_SETS[lernset.name].lesestoff;
+    lernset.ansicht = "lesen";
+    lernsetRendern(true);
+  },
   "lernset-schliessen": () => lernsetSchliessen(),
   "lernset-start": () => lernsetStarten(),
   "lernset-fehler": () => nurFehlerUeben(),
@@ -537,7 +559,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (!lernset) return;
   if (e.key === "Escape") {
-    if (lernset.ansicht === "frage") AKTIONEN["lernset-uebersicht"]();
+    if (lernset.ansicht === "frage" || (lernset.ansicht === "lesen" && lernset.name)) AKTIONEN["lernset-uebersicht"]();
     else lernsetSchliessen();
     return;
   }

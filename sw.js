@@ -6,7 +6,7 @@
 // Wichtig: Bei jeder neuen Version die Nummer in CACHE_NAME erhöhen.
 // ==========================================================
 
-const CACHE_NAME = "lernbegleiter-v8";
+const CACHE_NAME = "lernbegleiter-v9";
 
 const APP_DATEIEN = [
   "./",
@@ -17,6 +17,7 @@ const APP_DATEIEN = [
   "./js/app.js",
   "./js/quiz.js",
   "./js/quiz-sets.js",
+  "./js/lernstoff.js",
   "./js/lernset.js",
   "./js/backup.js",
   "./js/stundenplan.js",
